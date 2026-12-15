@@ -1,5 +1,7 @@
 # Costa Viva Terrenos (demo)
 
+**🔗 Live demo / Demo en vivo: [costa-viva-demo.netlify.app](https://costa-viva-demo.netlify.app)** · Guía en español: [GUIA-ES.md](GUIA-ES.md)
+
 A bilingual (Spanish / English) website for a **fictional** real-estate agency that sells beach lots and houses on the coast of Manabí, Ecuador. It is built for buyers in Ecuador and for foreign buyers who want to buy from abroad.
 
 > **Demo project by Linda Liu.** The brand, properties, prices, testimonials, phone number and email are all fictional. The photos are free-licensed stand-ins from Wikimedia Commons (credits below).
