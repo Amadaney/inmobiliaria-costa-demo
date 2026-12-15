@@ -11,13 +11,15 @@ interface Props {
   lang: Lang;
   size?: 'large' | 'normal';
   index?: number;
+  anchor?: boolean; // true solo en el catálogo: así el id no se repite
 }
-const { p, lang, size = 'normal', index = 0 } = Astro.props;
+const { p, lang, size = 'normal', index = 0, anchor = false } = Astro.props;
 const t = ui[lang];
 const sizes = size === 'large' ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 700px) 45vw, 100vw';
 ---
 
 <article
+  id={anchor ? p.id : undefined}
   class:list={['card', size === 'large' && 'card-large']}
   data-card
   data-id={p.id}

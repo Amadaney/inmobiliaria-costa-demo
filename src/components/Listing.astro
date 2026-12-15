@@ -62,7 +62,7 @@ const zonesInUse = [...new Set(list.map((p) => p.zone))];
     </p>
 
     <div class="grid" data-grid>
-      {list.map((p, i) => <PropertyCard p={p} lang={lang} index={i} />)}
+      {list.map((p, i) => <PropertyCard p={p} lang={lang} index={i} anchor />)}
     </div>
     <p class="empty" data-empty hidden>{t.listing.empty}</p>
   </div>

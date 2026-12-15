@@ -9,7 +9,7 @@
   --surface: #ddd0b9; /* arena un poco más oscura, para alternar secciones */
   --paper: #f5efe4; /* tarjetas y modal: más luminoso */
   --ink: #062b8a; /* azul cobalto: texto, títulos y botones */
-  --muted: #2f4f9e; /* texto secundario (contraste AA sobre arena y papel) */
+  --muted: #23408c; /* texto secundario (contraste AA sobre arena y papel) */
   --line: rgb(6 43 138 / 0.18);
   --inv-bg: #062b8a;
   --inv-ink: #f1e9da;
@@ -475,9 +475,6 @@ main:focus {
 .card:hover {
   box-shadow: 0 18px 40px -24px rgb(6 43 138 / 0.55);
 }
-.card:focus-within {
-  box-shadow: 0 0 0 3px var(--focus);
-}
 .card-photo {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -529,9 +526,6 @@ main:focus {
   position: absolute;
   inset: 0;
   z-index: 1;
-}
-.card-link:focus-visible {
-  outline: none;
 }
 .card-zone {
   color: var(--muted);
@@ -1242,7 +1236,9 @@ textarea {
     right: 12px;
     bottom: 12px;
     z-index: 40;
-    box-shadow: 0 10px 30px -10px rgb(4 30 98 / 0.6);
+    box-shadow:
+      0 0 0 2px var(--inv-ink),
+      0 10px 30px -10px rgb(4 30 98 / 0.6);
   }
   body {
     padding-bottom: 76px;
