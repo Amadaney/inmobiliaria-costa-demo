@@ -341,6 +341,7 @@ main:focus {
   min-height: calc(100svh - var(--header-h));
   display: flex;
   align-items: flex-end;
+  background: var(--inv-bg); /* color mientras carga la foto */
   color: var(--inv-ink);
   overflow: hidden;
   isolation: isolate;
@@ -403,6 +404,10 @@ main:focus {
   }
   .hero-actions .btn {
     width: 100%;
+  }
+  /* En móvil la barra fija ya ofrece WhatsApp: evitamos el botón repetido. */
+  .hero .btn-ghost {
+    display: none;
   }
 }
 
