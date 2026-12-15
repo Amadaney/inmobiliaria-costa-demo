@@ -1,0 +1,211 @@
+---
+// Catálogo completo con filtros (tipo, zona, precio máximo) y orden por precio.
+// También contiene el modal (<dialog>) que muestra la ficha de cada propiedad.
+import { ui } from '../i18n/ui';
+import { ZONES, formatPrice, type Lang, type Property } from '../data/site';
+import properties from '../data/properties.json';
+import PropertyCard from './PropertyCard.astro';
+import PropertyDetail from './PropertyDetail.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const list = properties as Property[];
+const prices = [25000, 50000, 100000, 150000];
+const zonesInUse = [...new Set(list.map((p) => p.zone))];
+---
+
+<section id="propiedades" class="section section-surface" aria-labelledby="listing-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="listing-title">{t.listing.title}</h2>
+      <p class="section-lead">{t.listing.lead}</p>
+    </div>
+
+    <form class="filters" data-filters aria-label={t.listing.title}>
+      <div class="field">
+        <label for="f-type">{t.listing.type}</label>
+        <select id="f-type" name="type">
+          <option value="">{t.listing.all}</option>
+          <option value="land">{t.typesPlural.land}</option>
+          <option value="house">{t.typesPlural.house}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-zone">{t.listing.zone}</label>
+        <select id="f-zone" name="zone">
+          <option value="">{t.listing.allZones}</option>
+          {zonesInUse.map((z) => <option value={z}>{ZONES[z].name}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-price">{t.listing.maxPrice}</label>
+        <select id="f-price" name="max">
+          <option value="">{t.listing.anyPrice}</option>
+          {prices.map((v) => <option value={v}>{formatPrice(v, lang)}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-sort">{t.listing.sort}</label>
+        <select id="f-sort" name="sort">
+          <option value="asc">{t.listing.sortAsc}</option>
+          <option value="desc">{t.listing.sortDesc}</option>
+        </select>
+      </div>
+      <button type="reset" class="btn btn-ghost btn-sm filters-reset">{t.listing.reset}</button>
+    </form>
+
+    <p class="results-count" role="status" aria-live="polite" data-count data-labels={JSON.stringify({ one: t.listing.count(1), many: t.listing.count(2) })}>
+      {t.listing.count(list.length)}
+    </p>
+
+    <div class="grid" data-grid>
+      {list.map((p, i) => <PropertyCard p={p} lang={lang} index={i} />)}
+    </div>
+    <p class="empty" data-empty hidden>{t.listing.empty}</p>
+  </div>
+
+  {list.map((p) => <PropertyDetail p={p} lang={lang} />)}
+
+  <dialog class="detail" aria-labelledby="detail-title" data-dialog>
+    <div class="detail-body" data-dialog-body></div>
+  </dialog>
+</section>
+
+<script>
+  // ---------- Filtros y orden ----------
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  const countEl = document.querySelector<HTMLElement>('[data-count]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-empty]');
+  const cards = grid ? [...grid.querySelectorAll<HTMLElement>('[data-card]')] : [];
+  const labels = JSON.parse(countEl?.dataset.labels ?? '{}');
+
+  function applyFilters() {
+    if (!form || !grid) return;
+    const data = new FormData(form);
+    const type = String(data.get('type') ?? '');
+    const zone = String(data.get('zone') ?? '');
+    const max = Number(data.get('max') || Infinity);
+    const sort = String(data.get('sort') ?? 'asc');
+
+    let visible = 0;
+    for (const card of cards) {
+      const show =
+        (!type || card.dataset.type === type) &&
+        (!zone || card.dataset.zone === zone) &&
+        Number(card.dataset.price) <= max;
+      card.hidden = !show;
+      if (show) visible++;
+    }
+
+    const sorted = [...cards].sort((a, b) => {
+      const pa = Number(a.dataset.price);
+      const pb = Number(b.dataset.price);
+      return sort === 'desc' ? pb - pa : pa - pb;
+    });
+    sorted.forEach((card) => grid.append(card));
+
+    if (countEl) {
+      countEl.textContent = visible === 1 ? labels.one : String(labels.many).replace(/\d+/, String(visible));
+    }
+    if (emptyEl) emptyEl.hidden = visible > 0;
+  }
+
+  form?.addEventListener('change', applyFilters);
+  form?.addEventListener('reset', () => setTimeout(applyFilters));
+  form?.addEventListener('submit', (e) => e.preventDefault());
+  applyFilters();
+
+  // ---------- Modal de detalle ----------
+  const dialog = document.querySelector<HTMLDialogElement>('[data-dialog]');
+  const body = document.querySelector<HTMLElement>('[data-dialog-body]');
+  let opener: HTMLElement | null = null;
+
+  function openDetail(id: string, from?: HTMLElement | null) {
+    const tpl = document.getElementById(`detail-${id}`) as HTMLTemplateElement | null;
+    if (!tpl || !dialog || !body) return;
+    opener = from ?? null;
+    body.replaceChildren(tpl.content.cloneNode(true));
+    setupGallery(body);
+    setupVideo(body);
+    dialog.showModal(); // showModal atrapa el foco dentro y cierra con Esc
+    setupMap(body); // después de abrir: el mapa necesita su tamaño real
+    body.scrollTop = 0;
+    body.querySelector<HTMLElement>('[data-close]')?.focus();
+    history.replaceState(null, '', `#${id}`);
+  }
+
+  function closeDetail() {
+    dialog?.close();
+  }
+
+  dialog?.addEventListener('close', () => {
+    body?.replaceChildren(); // detiene el video y el mapa
+    history.replaceState(null, '', location.pathname + location.search);
+    opener?.focus(); // devuelve el foco a la tarjeta que abrió el modal
+  });
+  // Clic en el fondo oscuro (fuera de la caja) también cierra.
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) closeDetail();
+    if ((e.target as HTMLElement).closest('[data-close]')) closeDetail();
+  });
+
+  document.addEventListener('click', (e) => {
+    const link = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
+    if (!link) return;
+    e.preventDefault();
+    openDetail(link.dataset.open!, link);
+  });
+
+  // Galería: las miniaturas cambian la foto grande.
+  function setupGallery(root: HTMLElement) {
+    const slides = root.querySelectorAll<HTMLElement>('[data-slide]');
+    const thumbs = root.querySelectorAll<HTMLButtonElement>('[data-thumb]');
+    thumbs.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const i = btn.dataset.thumb;
+        slides.forEach((s) => (s.hidden = s.dataset.slide !== i));
+        thumbs.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      }),
+    );
+  }
+
+  // Video "facade": solo una foto con botón. El iframe de YouTube se carga
+  // al hacer clic, así la ficha abre rápido y sin cookies de terceros.
+  function setupVideo(root: HTMLElement) {
+    const box = root.querySelector<HTMLElement>('[data-video]');
+    const play = box?.querySelector<HTMLButtonElement>('[data-play]');
+    play?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${box!.dataset.video}?autoplay=1&rel=0`;
+      iframe.title = play.getAttribute('aria-label') ?? 'Video';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      box!.replaceChildren(iframe);
+      iframe.focus();
+    });
+  }
+
+  // Mapa: el iframe de OpenStreetMap se crea solo al abrir la ficha.
+  function setupMap(root: HTMLElement) {
+    const map = root.querySelector<HTMLElement>('[data-map-src]');
+    if (!map) return;
+    const iframe = document.createElement('iframe');
+    iframe.src = map.dataset.mapSrc!;
+    iframe.title = map.dataset.mapTitle ?? 'Map';
+    map.append(iframe);
+  }
+
+  // Si la URL trae #id-de-propiedad (enlace compartido), abre esa ficha.
+  function openFromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id || dialog?.open || !document.getElementById(`detail-${id}`)) return;
+    const card = document.querySelector<HTMLElement>(`[data-grid] [data-open="${CSS.escape(id)}"]`);
+    openDetail(id, card);
+  }
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+</script>

@@ -1,0 +1,28 @@
+---
+// Propiedades destacadas: una tarjeta grande y dos normales.
+import { ui } from '../i18n/ui';
+import type { Lang, Property } from '../data/site';
+import properties from '../data/properties.json';
+import PropertyCard from './PropertyCard.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const featured = (properties as Property[]).filter((p) => p.featured);
+// La casa frente al mar va primero y en grande.
+featured.sort((a, b) => b.price - a.price);
+---
+
+<section id="destacadas" class="section" aria-labelledby="featured-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="featured-title">{t.featured.title}</h2>
+      <p class="section-lead">{t.featured.lead}</p>
+    </div>
+    <div class="featured-grid">
+      {featured.map((p, i) => <PropertyCard p={p} lang={lang} size={i === 0 ? 'large' : 'normal'} />)}
+    </div>
+  </div>
+</section>
