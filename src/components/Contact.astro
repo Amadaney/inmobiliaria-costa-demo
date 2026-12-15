@@ -1,0 +1,80 @@
+---
+// Contacto: un formulario corto que arma el mensaje y abre WhatsApp.
+// No guarda datos en ningún servidor.
+import { Image } from 'astro:assets';
+import { ui } from '../i18n/ui';
+import { SITE, type Lang } from '../data/site';
+import { photo } from '../lib/photos';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<section id="contacto" class="section section-ink" aria-labelledby="contact-title">
+  <div class="wrap contact-grid">
+    <div>
+      <div class="section-head">
+        <h2 id="contact-title">{t.contact.title}</h2>
+        <p class="section-lead">{t.contact.lead}</p>
+      </div>
+      <form class="contact-form" data-contact data-wa={SITE.whatsapp} data-intro={t.contact.waIntro} novalidate>
+        <div class="field">
+          <label for="c-name">{t.contact.name}</label>
+          <input id="c-name" name="name" type="text" autocomplete="name" required aria-describedby="c-name-error" />
+          <p id="c-name-error" class="field-error" hidden>{t.contact.required}</p>
+        </div>
+        <div class="field">
+          <label for="c-interest">{t.contact.interest}</label>
+          <select id="c-interest" name="interest">
+            {t.contact.interestOptions.map((o) => <option>{o}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-message">{t.contact.message}</label>
+          <textarea id="c-message" name="message" rows="4" placeholder={t.contact.messagePlaceholder}></textarea>
+        </div>
+        <button type="submit" class="btn btn-light">{t.contact.send}</button>
+        <p class="form-hint">{t.contact.hint}</p>
+      </form>
+      <p class="contact-alt">
+        {t.contact.orEmail} <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. {t.contact.hours}
+      </p>
+    </div>
+    <div class="contact-photo">
+      <Image src={photo('atardecer')} alt="" widths={[720, 960, 1280]} sizes="(min-width: 1024px) 60vw, 100vw" format="webp" quality={60} />
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = form.elements.namedItem('name') as HTMLInputElement;
+    const error = document.getElementById('c-name-error');
+    if (!name.value.trim()) {
+      name.setAttribute('aria-invalid', 'true');
+      if (error) error.hidden = false;
+      name.focus();
+      return;
+    }
+    name.removeAttribute('aria-invalid');
+    if (error) error.hidden = true;
+    const data = new FormData(form);
+    const text = [`${form.dataset.intro} ${name.value.trim()}.`, String(data.get('interest')), String(data.get('message') ?? '').trim()]
+      .filter(Boolean)
+      .join('\n');
+    window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  });
+  // El error se quita en cuanto la persona escribe.
+  form?.querySelector('#c-name')?.addEventListener('input', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.value.trim()) {
+      input.removeAttribute('aria-invalid');
+      document.getElementById('c-name-error')?.setAttribute('hidden', '');
+    }
+  });
+</script>

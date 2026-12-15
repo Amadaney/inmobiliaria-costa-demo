@@ -1,0 +1,46 @@
+---
+// Preguntas frecuentes con <details>: abren y cierran sin JavaScript
+// y funcionan con teclado.
+import { Image } from 'astro:assets';
+import { ui } from '../i18n/ui';
+import { photo } from '../lib/photos';
+import type { Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: t.faq.items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+
+<section id="preguntas" class="section" aria-labelledby="faq-title">
+  <div class="wrap faq-grid">
+    <div>
+      <div class="section-head">
+        <h2 id="faq-title">{t.faq.title}</h2>
+      </div>
+      <div class="faq-photo">
+        <Image src={photo('hamaca')} alt="" widths={[480, 720, 960]} sizes="(min-width: 900px) 40vw, 100vw" format="webp" quality={60} />
+      </div>
+    </div>
+    <div class="faq">
+      {t.faq.items.map((item, i) => (
+        <details open={i === 0}>
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

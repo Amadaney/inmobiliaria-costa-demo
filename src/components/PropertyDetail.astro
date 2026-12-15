@@ -1,0 +1,114 @@
+---
+// Ficha completa de una propiedad. Se genera en HTML dentro de un <template>
+// (el navegador no lo muestra ni descarga sus fotos) y el script de Listing.astro
+// lo copia dentro del modal cuando alguien abre la propiedad.
+import { Image } from 'astro:assets';
+import { ui } from '../i18n/ui';
+import { ZONES, formatPrice, formatNumber, formatDistance, waLink, type Lang, type Property } from '../data/site';
+import { photo } from '../lib/photos';
+
+interface Props {
+  p: Property;
+  lang: Lang;
+}
+const { p, lang } = Astro.props;
+const t = ui[lang];
+const zone = ZONES[p.zone];
+const title = p.title[lang];
+const n = p.photos.length;
+
+// Mapa de OpenStreetMap sin API key: un recuadro (bbox) alrededor del pueblo.
+const d = 0.035;
+const bbox = [zone.lon - d, zone.lat - d * 0.7, zone.lon + d, zone.lat + d * 0.7].map((n) => n.toFixed(4)).join(',');
+const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik`;
+const mapLink = `https://www.openstreetmap.org/?mlat=${zone.lat}&mlon=${zone.lon}#map=13/${zone.lat}/${zone.lon}`;
+
+const facts: [string, string][] = [
+  [t.detail.price, formatPrice(p.price, lang)],
+  [t.detail.area, `${formatNumber(p.areaM2, lang)} m²`],
+  ...(p.builtM2 ? [[t.detail.built, `${formatNumber(p.builtM2, lang)} m²`] as [string, string]] : []),
+  ...(p.bedrooms ? [[t.detail.rooms, String(p.bedrooms)] as [string, string]] : []),
+  ...(p.bathrooms ? [[t.detail.baths, String(p.bathrooms)] as [string, string]] : []),
+  [t.detail.beach, formatDistance(p.beachMeters, lang)],
+];
+---
+
+<template id={`detail-${p.id}`}>
+  <div class="detail-head">
+    <div>
+      <p class="eyebrow">{t.types[p.type]} · {zone.name}</p>
+      <h2 id="detail-title" class="detail-title">{title}</h2>
+    </div>
+    <button type="button" class="icon-btn" data-close aria-label={t.detail.close}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+    </button>
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-media">
+      <div class="gallery" data-gallery>
+        <div class="gallery-main">
+          {p.photos.map((slug, i) => (
+            <Image
+              src={photo(slug)}
+              alt={`${title}. ${t.detail.photo(i + 1, n)}`}
+              widths={[640, 960, 1280]}
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              format="webp"
+              quality={60}
+              data-slide={i}
+              hidden={i !== 0}
+            />
+          ))}
+        </div>
+        <div class="gallery-thumbs" role="group" aria-label={t.detail.gallery}>
+          {p.photos.map((slug, i) => (
+            <button type="button" class="thumb" data-thumb={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={t.detail.photo(i + 1, n)}>
+              <Image src={photo(slug)} alt="" width={160} height={110} format="webp" quality={60} />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <h3 class="detail-sub">{t.detail.video}</h3>
+      {p.video ? (
+        <div class="video-facade" data-video={p.video}>
+          <Image src={photo(p.photos[1] ?? p.photos[0])} alt="" widths={[640, 960]} sizes="(min-width: 1024px) 55vw, 100vw" format="webp" quality={60} />
+          <button type="button" class="play" data-play aria-label={`${t.detail.play}: ${title}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+          </button>
+        </div>
+      ) : (
+        <div class="video-facade is-soon">
+          <Image src={photo(p.photos[1] ?? p.photos[0])} alt="" widths={[640, 960]} sizes="(min-width: 1024px) 55vw, 100vw" format="webp" quality={60} />
+          <p class="video-soon">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+            <span>{t.detail.videoSoon}</span>
+          </p>
+        </div>
+      )}
+    </div>
+
+    <div class="detail-info">
+      <p class="detail-summary">{p.summary[lang]}</p>
+      <dl class="facts">
+        {facts.map(([k, v]) => (
+          <div><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+      <h3 class="detail-sub">{t.detail.services}</h3>
+      <ul class="services">
+        {p.services.map((s) => <li>{t.services[s as keyof typeof t.services]}</li>)}
+      </ul>
+      <a class="btn btn-primary btn-block" href={waLink(t.detail.askText(title, p.id))} target="_blank" rel="noopener">
+        {t.detail.ask}
+      </a>
+
+      <h3 class="detail-sub">{t.detail.map}</h3>
+      <div class="map" data-map-src={mapSrc} data-map-title={t.detail.mapTitle(zone.name)}></div>
+      <p class="map-note">
+        {t.detail.mapNote} <a href={mapLink} target="_blank" rel="noopener">OpenStreetMap</a>
+      </p>
+    </div>
+  </div>
+</template>
