@@ -1,0 +1,184 @@
+[
+  {
+    "id": "lote-mirador-puerto-lopez",
+    "type": "land",
+    "zone": "puerto-lopez",
+    "price": 38000,
+    "areaM2": 1200,
+    "beachMeters": 600,
+    "services": ["electricity", "water", "road"],
+    "photos": ["terreno-loma", "bahia-botes", "atardecer"],
+    "featured": true,
+    "video": null,
+    "title": { "es": "Lote mirador sobre la bahía", "en": "Hilltop lot over the bay" },
+    "summary": {
+      "es": "Lote en loma suave con vista abierta a la bahía. Plano, con cerramiento de caña y acceso en auto todo el año.",
+      "en": "Gently sloped lot with an open view of the bay. Level building pad, cane fence and year-round car access."
+    }
+  },
+  {
+    "id": "casa-palmeras-machalilla",
+    "type": "house",
+    "zone": "machalilla",
+    "price": 145000,
+    "areaM2": 450,
+    "builtM2": 140,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "beachMeters": 80,
+    "services": ["electricity", "water", "internet", "parking"],
+    "photos": ["palmeras-casa", "playa-palmas", "hamaca"],
+    "featured": true,
+    "video": null,
+    "title": { "es": "Casa entre palmeras, a 80 m del mar", "en": "House among palm trees, 80 m from the sea" },
+    "summary": {
+      "es": "Tres dormitorios, terraza con sombra y patio con palmeras. Lista para vivir o rentar en temporada.",
+      "en": "Three bedrooms, shaded terrace and a palm-tree yard. Ready to live in or rent out in high season."
+    }
+  },
+  {
+    "id": "lote-bosque-seco-machalilla",
+    "type": "land",
+    "zone": "machalilla",
+    "price": 52000,
+    "areaM2": 5000,
+    "beachMeters": 2500,
+    "services": ["electricity", "road"],
+    "photos": ["camino-bosque", "terreno-loma", "acantilado"],
+    "featured": false,
+    "video": null,
+    "title": { "es": "Media hectárea en bosque seco", "en": "Half a hectare of dry forest" },
+    "summary": {
+      "es": "5.000 m² con árboles nativos junto a la vía asfaltada. Espacio para una casa, huerto y cabañas.",
+      "en": "5,000 m² of native trees next to the paved road. Room for a home, a garden and a few cabins."
+    }
+  },
+  {
+    "id": "casa-roca-puerto-cayo",
+    "type": "house",
+    "zone": "puerto-cayo",
+    "price": 210000,
+    "areaM2": 600,
+    "builtM2": 180,
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "beachMeters": 30,
+    "services": ["electricity", "water", "internet", "parking"],
+    "photos": ["casa-roca", "atardecer", "playa-palmas"],
+    "featured": true,
+    "video": null,
+    "title": { "es": "Casa sobre la roca, frente al mar", "en": "Oceanfront house on the rocks" },
+    "summary": {
+      "es": "Cuatro dormitorios con vista al Pacífico desde la sala y la terraza alta. Escalera propia a la playa.",
+      "en": "Four bedrooms with Pacific views from the living room and upper deck. Private steps down to the beach."
+    }
+  },
+  {
+    "id": "lote-playa-puerto-cayo",
+    "type": "land",
+    "zone": "puerto-cayo",
+    "price": 64000,
+    "areaM2": 800,
+    "beachMeters": 150,
+    "services": ["electricity", "water", "road"],
+    "photos": ["playa-olon", "acantilado", "hamaca"],
+    "featured": false,
+    "video": null,
+    "title": { "es": "Lote a una cuadra de la playa", "en": "Lot one block from the beach" },
+    "summary": {
+      "es": "800 m² planos en calle tranquila, con luz y agua en el frente. Ideal para casa de vacaciones.",
+      "en": "800 level m² on a quiet street with power and water at the curb. A good fit for a holiday home."
+    }
+  },
+  {
+    "id": "casa-jardin-canoa",
+    "type": "house",
+    "zone": "canoa",
+    "price": 98000,
+    "areaM2": 520,
+    "builtM2": 110,
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "beachMeters": 400,
+    "services": ["electricity", "water", "internet"],
+    "photos": ["casa-jardin", "playa-olon", "atardecer"],
+    "featured": false,
+    "video": null,
+    "title": { "es": "Casa con jardín cerca del surf", "en": "Garden house near the surf break" },
+    "summary": {
+      "es": "Casa de una planta con jardín grande y porche. A cinco minutos caminando de la playa de surf.",
+      "en": "Single-storey house with a big garden and porch. A five-minute walk to the surf beach."
+    }
+  },
+  {
+    "id": "lote-pueblo-canoa",
+    "type": "land",
+    "zone": "canoa",
+    "price": 18500,
+    "areaM2": 300,
+    "beachMeters": 250,
+    "services": ["electricity", "water", "road"],
+    "photos": ["malecon", "playa-olon", "bahia-botes"],
+    "featured": false,
+    "video": null,
+    "title": { "es": "Lote en el pueblo, calle adoquinada", "en": "In-town lot on a paved street" },
+    "summary": {
+      "es": "300 m² dentro del pueblo, cerca de tiendas y del malecón. La opción de entrada más accesible.",
+      "en": "300 m² inside town, close to shops and the boardwalk. The most affordable way in."
+    }
+  },
+  {
+    "id": "lote-acantilado-san-lorenzo",
+    "type": "land",
+    "zone": "san-lorenzo",
+    "price": 89000,
+    "areaM2": 2400,
+    "beachMeters": 200,
+    "services": ["electricity", "road"],
+    "photos": ["acantilado", "terreno-loma", "atardecer"],
+    "featured": false,
+    "video": null,
+    "title": { "es": "Lote junto al acantilado verde", "en": "Lot beside the green cliffs" },
+    "summary": {
+      "es": "2.400 m² con vista a los acantilados y al mar abierto. Pensado para una casa grande o un pequeño hostal.",
+      "en": "2,400 m² facing the cliffs and the open sea. Sized for a large home or a small guesthouse."
+    }
+  },
+  {
+    "id": "casa-hamaca-san-lorenzo",
+    "type": "house",
+    "zone": "san-lorenzo",
+    "price": 76000,
+    "areaM2": 380,
+    "builtM2": 95,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "beachMeters": 120,
+    "services": ["electricity", "water", "parking"],
+    "photos": ["hamaca", "palmeras-casa", "playa-palmas"],
+    "featured": false,
+    "video": null,
+    "title": { "es": "Casita de playa con terraza de hamacas", "en": "Small beach house with a hammock deck" },
+    "summary": {
+      "es": "Dos dormitorios y una terraza techada para las tardes. Fácil de mantener y de rentar por noches.",
+      "en": "Two bedrooms and a covered deck for the afternoons. Easy to look after and to rent by the night."
+    }
+  },
+  {
+    "id": "lote-bahia-puerto-lopez",
+    "type": "land",
+    "zone": "puerto-lopez",
+    "price": 29000,
+    "areaM2": 650,
+    "beachMeters": 900,
+    "services": ["electricity", "water"],
+    "photos": ["bahia-botes", "malecon", "playa-palmas"],
+    "featured": false,
+    "video": null,
+    "title": { "es": "Lote residencial cerca del puerto", "en": "Residential lot near the harbour" },
+    "summary": {
+      "es": "650 m² en barrio residencial, a minutos del malecón, el mercado y las salidas a ver ballenas.",
+      "en": "650 m² in a residential area, minutes from the boardwalk, the market and whale-watching tours."
+    }
+  }
+]
