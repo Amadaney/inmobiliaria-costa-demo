@@ -1,0 +1,107 @@
+---
+// Plantilla base: <head> con SEO (title, meta, Open Graph, hreflang y datos
+// estructurados) y el CSS global. Cada página le pasa su idioma.
+import { getImage } from 'astro:assets';
+import '../styles/global.css';
+import { ui } from '../i18n/ui';
+import { SITE, ZONES, type Lang, type Property } from '../data/site';
+import properties from '../data/properties.json';
+import { photo } from '../lib/photos';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const list = properties as Property[];
+
+const paths = { es: '/', en: '/en/' };
+const canonical = new URL(paths[lang], Astro.site);
+const ogImage = await getImage({ src: photo('acantilado'), width: 1200, height: 630, format: 'jpg', fit: 'cover' });
+const ogUrl = new URL(ogImage.src, Astro.site);
+
+// Datos estructurados: la inmobiliaria y la lista de propiedades como
+// RealEstateListing, cada una con su oferta en USD.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'RealEstateAgent',
+      '@id': `${SITE.url}/#agent`,
+      name: SITE.name,
+      url: SITE.url,
+      email: SITE.email,
+      areaServed: 'Manabí, Ecuador',
+      address: { '@type': 'PostalAddress', addressRegion: 'Manabí', addressCountry: 'EC' },
+    },
+    {
+      '@type': 'ItemList',
+      name: t.listing.title,
+      itemListElement: list.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'RealEstateListing',
+          '@id': `${canonical.href}#${p.id}`,
+          url: `${canonical.href}#${p.id}`,
+          name: p.title[lang],
+          description: p.summary[lang],
+          offers: {
+            '@type': 'Offer',
+            price: p.price,
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+            seller: { '@id': `${SITE.url}/#agent` },
+          },
+          contentLocation: {
+            '@type': 'Place',
+            name: ZONES[p.zone].name,
+            address: { '@type': 'PostalAddress', addressLocality: ZONES[p.zone].name, addressRegion: 'Manabí', addressCountry: 'EC' },
+          },
+        },
+      })),
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang={lang} data-type="service">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <meta name="page-type" content="service" />
+    <meta name="site-kind" content="other" />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="alternate" hreflang="es" href={new URL(paths.es, Astro.site).href} />
+    <link rel="alternate" hreflang="en" href={new URL(paths.en, Astro.site).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(paths.es, Astro.site).href} />
+    <meta name="theme-color" content="#062b8a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={ogUrl.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_EC' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..700&family=Red+Hat+Text:wght@400..600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,41 @@
+---
+// Pie de página: aviso de demo, idioma y créditos de las fotos (licencias CC).
+import { ui } from '../i18n/ui';
+import { SITE, waLink, type Lang } from '../data/site';
+import credits from '../assets/photos/credits.json';
+import Logo from './Logo.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <div class="footer-brand">
+      <Logo />
+      <p class="footer-demo"><strong>{t.footer.demo}</strong></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="#propiedades">{t.nav.properties}</a></li>
+      <li><a href="#proceso">{t.nav.process}</a></li>
+      <li><a href="#preguntas">{t.nav.faq}</a></li>
+      <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+      <li><a href={lang === 'es' ? '/en/' : '/'} hreflang={lang === 'es' ? 'en' : 'es'}>{t.nav.switchLang}</a></li>
+    </ul>
+  </div>
+  <div class="wrap">
+    <p class="credits">
+      {t.footer.photos}: {credits.map((c, i) => (
+        <>
+          <a href={c.page} target="_blank" rel="noopener">{c.by}</a> (<a href={c.licenceUrl} target="_blank" rel="noopener">{c.licence}</a>){i < credits.length - 1 ? ', ' : '. '}
+        </>
+      ))}
+      Wikimedia Commons.
+    </p>
+  </div>
+</footer>
+
+<a class="mobile-bar btn btn-primary" href={waLink(t.hero.waText)} target="_blank" rel="noopener">{t.hero.secondary}</a>

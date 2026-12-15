@@ -1,0 +1,39 @@
+---
+// Primera pantalla: foto a todo el ancho, título y dos acciones.
+import { Image } from 'astro:assets';
+import { ui } from '../i18n/ui';
+import { waLink, type Lang } from '../data/site';
+import { photo } from '../lib/photos';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <Image
+    class="hero-photo"
+    src={photo('acantilado')}
+    alt={t.hero.alt}
+    widths={[640, 960, 1280, 1920]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    format="webp"
+    quality={60}
+  />
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-card" data-enter>
+      <p class="eyebrow">{t.hero.eyebrow}</p>
+      <h1 id="hero-title">{t.hero.title}</h1>
+      <p class="hero-lead">{t.hero.lead}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#destacadas">{t.hero.primary}</a>
+        <a class="btn btn-ghost" href={waLink(t.hero.waText)} target="_blank" rel="noopener">{t.hero.secondary}</a>
+      </div>
+    </div>
+  </div>
+</section>
