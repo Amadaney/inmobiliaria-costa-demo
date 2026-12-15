@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 // https://astro.build/config
 export default defineConfig({
   // URL ficticia de la demo (dominio .example). Se cambia al publicar.
-  site: 'https://costaviva.example',
+  site: 'https://costa-viva-demo.netlify.app',
 
   // Bilingüe: español en la raíz (/) porque la marca es ecuatoriana,
   // e inglés en /en/ para compradores extranjeros.
