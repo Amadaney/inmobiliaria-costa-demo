@@ -19,7 +19,7 @@ const t = ui[lang];
       <p class="section-lead">{t.why.lead}</p>
     </div>
     <div class="why-photo">
-      <Image src={photo('bahia-botes')} alt={t.why.alt} widths={[640, 1280, 1920]} sizes="(min-width: 1280px) 1200px, 100vw" format="webp" quality={60} />
+      <Image src={photo('bahia-botes')} alt={t.why.alt} widths={[640, 1280, 1920]} sizes="(min-width: 1280px) 1200px, (max-width: 900px) 180vw, 100vw" format="webp" quality={60} />
     </div>
     <ol class="why-list">
       {t.why.items.map((item, i) => (

@@ -172,7 +172,7 @@
     "areaM2": 650,
     "beachMeters": 900,
     "services": ["electricity", "water"],
-    "photos": ["bahia-botes", "malecon", "playa-palmas"],
+    "photos": ["malecon", "bahia-botes", "playa-palmas"],
     "featured": false,
     "video": null,
     "title": { "es": "Lote residencial cerca del puerto", "en": "Residential lot near the harbour" },
