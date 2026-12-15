@@ -16,3 +16,4 @@ dist/
 # local design-check output
 .taste-skill/
 shots/
+.claude/
