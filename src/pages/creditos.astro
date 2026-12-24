@@ -1,0 +1,26 @@
+---
+// Créditos de las fotos: autor, licencia y fuente.
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import credits from '../assets/photos/credits.json';
+import { photo } from '../lib/photos';
+---
+
+<Layout lang="es" title="Créditos de las fotos | Demo Costa Viva" description="Autores y licencias de las fotos usadas en la web de demostración Costa Viva." noindex>
+  <main id="main" class="wrap credits">
+    <p><a class="text-link" href="/">Volver a Costa Viva</a></p>
+    <h1>Créditos de las fotos</h1>
+    <p class="lead">Costa Viva es un negocio ficticio, hecho para un portafolio. Estas fotos son de referencia: algunas muestran otras playas y ninguna es una propiedad en venta. Se recortaron, y la de la portada está volteada.</p>
+    <ul class="credit-list" role="list">
+      {credits.map((c) => (
+        <li>
+          <Image src={photo(c.slug)} alt="" width={208} height={208} format="webp" />
+          <div>
+            <a class="text-link" href={c.page} rel="noopener">{c.file.replace(/\.jpe?g$/i, '').replace(/_/g, ' ')}</a>
+            <p>{c.by}, <a href={c.licenceUrl} rel="license noopener">{c.licence}</a></p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Layout>

@@ -1,8 +1,7 @@
 ---
-// Pie de página: aviso de demo, idioma y créditos de las fotos (licencias CC).
+// Pie de página: aviso de demo, idioma y enlace a los créditos de las fotos.
 import { ui } from '../i18n/ui';
 import { SITE, waLink, type Lang } from '../data/site';
-import credits from '../assets/photos/credits.json';
 import Logo from './Logo.astro';
 
 interface Props {
@@ -16,7 +15,7 @@ const t = ui[lang];
   <div class="wrap footer-row">
     <div class="footer-brand">
       <Logo />
-      <p class="footer-demo"><strong>{t.footer.demo}</strong></p>
+      <p class="footer-demo">{t.footer.demo}</p>
     </div>
     <ul class="footer-links">
       <li><a href="#propiedades">{t.nav.properties}</a></li>
@@ -24,18 +23,23 @@ const t = ui[lang];
       <li><a href="#preguntas">{t.nav.faq}</a></li>
       <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
       <li><a href={lang === 'es' ? '/en/' : '/'} hreflang={lang === 'es' ? 'en' : 'es'}>{t.nav.switchLang}</a></li>
+      <li><a href="/creditos/">{t.footer.photos}</a></li>
     </ul>
-  </div>
-  <div class="wrap">
-    <p class="credits">
-      {t.footer.photos}: {credits.map((c, i) => (
-        <>
-          <a href={c.page} target="_blank" rel="noopener">{c.by}</a> (<a href={c.licenceUrl} target="_blank" rel="noopener">{c.licence}</a>){i < credits.length - 1 ? ', ' : '. '}
-        </>
-      ))}
-      Wikimedia Commons.
-    </p>
   </div>
 </footer>
 
-<a class="mobile-bar btn btn-primary" href={waLink(t.hero.waText)} target="_blank" rel="noopener">{t.hero.secondary}</a>
+<a class="mobile-bar btn btn-flame" data-bar href={waLink(t.hero.waText)} target="_blank" rel="noopener">{t.hero.secondary}</a>
+
+<script>
+  // El botón fijo de WhatsApp se esconde sobre la portada y el contacto, donde taparía los controles.
+  const bar = document.querySelector<HTMLElement>('[data-bar]');
+  const zones = [...document.querySelectorAll('[data-hero], #contacto')];
+  if (bar && zones.length) {
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      bar.classList.toggle('is-off', seen.size > 0);
+    });
+    zones.forEach((z) => io.observe(z));
+  }
+</script>

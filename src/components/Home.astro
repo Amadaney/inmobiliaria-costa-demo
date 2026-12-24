@@ -4,11 +4,9 @@
 import Layout from '../layouts/Layout.astro';
 import Header from './Header.astro';
 import Hero from './Hero.astro';
-import Featured from './Featured.astro';
 import Listing from './Listing.astro';
 import Why from './Why.astro';
 import Process from './Process.astro';
-import Testimonials from './Testimonials.astro';
 import Faq from './Faq.astro';
 import Contact from './Contact.astro';
 import Footer from './Footer.astro';
@@ -24,13 +22,15 @@ const { lang } = Astro.props;
   <Header lang={lang} />
   <main id="main">
     <Hero lang={lang} />
-    <Featured lang={lang} />
     <Listing lang={lang} />
-    <Why lang={lang} />
     <Process lang={lang} />
-    <Testimonials lang={lang} />
+    <Why lang={lang} />
     <Faq lang={lang} />
     <Contact lang={lang} />
   </main>
   <Footer lang={lang} />
+  <script>
+    import { initReveal } from '../scripts/reveal';
+    initReveal();
+  </script>
 </Layout>

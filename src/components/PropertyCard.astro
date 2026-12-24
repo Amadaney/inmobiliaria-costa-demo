@@ -1,55 +1,28 @@
 ---
-// Tarjeta de una propiedad. Es un <button> que abre el detalle (modal).
+// Tarjeta de una propiedad: el enlace abre la ficha (modal).
 // Los data-* sirven para filtrar y ordenar en el navegador sin recargar.
 import { Image } from 'astro:assets';
 import { ui } from '../i18n/ui';
 import { ZONES, formatPrice, formatNumber, formatDistance, type Lang, type Property } from '../data/site';
+import { steps } from '../lib/catalog';
 import { photo } from '../lib/photos';
 
 interface Props {
   p: Property;
   lang: Lang;
-  size?: 'large' | 'normal';
-  index?: number;
-  anchor?: boolean; // true solo en el catálogo: así el id no se repite
 }
-const { p, lang, size = 'normal', index = 0, anchor = false } = Astro.props;
+const { p, lang } = Astro.props;
 const t = ui[lang];
-const sizes = size === 'large' ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 700px) 45vw, 100vw';
 ---
 
-<article
-  id={anchor ? p.id : undefined}
-  class:list={['card', size === 'large' && 'card-large']}
-  data-card
-  data-id={p.id}
-  data-type={p.type}
-  data-zone={p.zone}
-  data-price={p.price}
-  data-featured={p.featured ? '1' : '0'}
-  data-order={index}
->
+<article class="card" data-card data-id={p.id} data-type={p.type} data-zone={p.zone} data-price={p.price} data-beach={p.beachMeters}>
   <div class="card-photo">
-    <Image
-      src={photo(p.photos[0])}
-      alt=""
-      widths={size === 'large' ? [640, 960, 1280] : [480, 720, 960]}
-      sizes={sizes}
-      format="webp"
-      quality={60}
-    />
-    <span class="tag">{t.types[p.type]}</span>
+    <Image src={photo(p.photos[0])} alt="" widths={[480, 720, 960]} sizes="(min-width: 1100px) 32vw, (min-width: 700px) 46vw, 100vw" format="webp" quality={64} />
+    <p class="card-sea">{t.listing.toSea(formatDistance(p.beachMeters, lang), formatNumber(steps(p.beachMeters), lang))}</p>
   </div>
-  <div class="card-body">
-    <h3 class="card-title">
-      <a href={`#${p.id}`} class="card-link" data-open={p.id} aria-haspopup="dialog">{p.title[lang]}</a>
-    </h3>
-    <p class="card-zone">{ZONES[p.zone].name}</p>
-    <ul class="card-facts">
-      <li>{formatNumber(p.areaM2, lang)} m²</li>
-      {p.bedrooms && <li>{p.bedrooms} {t.detail.rooms.toLowerCase()}</li>}
-      <li>{formatDistance(p.beachMeters, lang)} {lang === 'es' ? 'a la playa' : 'to the beach'}</li>
-    </ul>
-    <p class="card-price">{formatPrice(p.price, lang)}</p>
-  </div>
+  <p class="card-price">{formatPrice(p.price, lang)}</p>
+  <h3><a href={`#${p.id}`} class="card-link" data-open={p.id} aria-haspopup="dialog">{p.title[lang]}</a></h3>
+  <p class="card-facts">
+    {ZONES[p.zone].name}. {t.types[p.type]}, {formatNumber(p.areaM2, lang)} m²{p.bedrooms ? `, ${p.bedrooms} ${t.detail.rooms.toLowerCase()}` : ''}
+  </p>
 </article>

@@ -8,6 +8,10 @@ export default defineConfig({
 
   // Bilingüe: español en la raíz (/) porque la marca es ecuatoriana,
   // e inglés en /en/ para compradores extranjeros.
+  // Nada de CSS ni scripts dentro del HTML: así la CSP puede prohibir código en línea.
+  build: { inlineStylesheets: 'never' },
+  vite: { build: { assetsInlineLimit: 0 } },
+
   // Sin la barra de herramientas de Astro en desarrollo (estorba en capturas).
   devToolbar: { enabled: false },
 

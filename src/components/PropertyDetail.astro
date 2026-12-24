@@ -5,6 +5,8 @@
 import { Image } from 'astro:assets';
 import { ui } from '../i18n/ui';
 import { ZONES, formatPrice, formatNumber, formatDistance, waLink, type Lang, type Property } from '../data/site';
+import { steps } from '../lib/catalog';
+import CoastMap from './CoastMap.astro';
 import { photo } from '../lib/photos';
 
 interface Props {
@@ -17,10 +19,6 @@ const zone = ZONES[p.zone];
 const title = p.title[lang];
 const n = p.photos.length;
 
-// Mapa de OpenStreetMap sin API key: un recuadro (bbox) alrededor del pueblo.
-const d = 0.035;
-const bbox = [zone.lon - d, zone.lat - d * 0.7, zone.lon + d, zone.lat + d * 0.7].map((n) => n.toFixed(4)).join(',');
-const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik`;
 const mapLink = `https://www.openstreetmap.org/?mlat=${zone.lat}&mlon=${zone.lon}#map=13/${zone.lat}/${zone.lon}`;
 
 const facts: [string, string][] = [
@@ -29,14 +27,14 @@ const facts: [string, string][] = [
   ...(p.builtM2 ? [[t.detail.built, `${formatNumber(p.builtM2, lang)} m²`] as [string, string]] : []),
   ...(p.bedrooms ? [[t.detail.rooms, String(p.bedrooms)] as [string, string]] : []),
   ...(p.bathrooms ? [[t.detail.baths, String(p.bathrooms)] as [string, string]] : []),
-  [t.detail.beach, formatDistance(p.beachMeters, lang)],
+  [t.detail.beach, `${formatDistance(p.beachMeters, lang)}, ${formatNumber(steps(p.beachMeters), lang)} ${lang === 'es' ? 'pasos' : 'steps'}`],
 ];
 ---
 
 <template id={`detail-${p.id}`}>
   <div class="detail-head">
     <div>
-      <p class="eyebrow">{t.types[p.type]} · {zone.name}</p>
+      <p class="detail-kind">{t.types[p.type]}, {zone.name}</p>
       <h2 id="detail-title" class="detail-title">{title}</h2>
     </div>
     <button type="button" class="icon-btn" data-close aria-label={t.detail.close}>
@@ -100,15 +98,14 @@ const facts: [string, string][] = [
       <ul class="services">
         {p.services.map((s) => <li>{t.services[s as keyof typeof t.services]}</li>)}
       </ul>
-      <a class="btn btn-primary btn-block" href={waLink(t.detail.askText(title, p.id))} target="_blank" rel="noopener">
+      <a class="btn btn-flame btn-block" href={waLink(t.detail.askText(title, p.id))} target="_blank" rel="noopener">
         {t.detail.ask}
       </a>
 
       <h3 class="detail-sub">{t.detail.map}</h3>
-      <div class="map" data-map-src={mapSrc} data-map-title={t.detail.mapTitle(zone.name)}></div>
-      <p class="map-note">
-        {t.detail.mapNote} <a href={mapLink} target="_blank" rel="noopener">OpenStreetMap</a>
-      </p>
+      <CoastMap lang={lang} only={p.zone} />
+      <p class="map-note">{t.detail.mapNote}</p>
+      <a class="text-link" href={mapLink} target="_blank" rel="noopener">{t.detail.mapLink(zone.name)}</a>
     </div>
   </div>
 </template>

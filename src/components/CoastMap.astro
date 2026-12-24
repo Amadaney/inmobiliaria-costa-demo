@@ -1,0 +1,42 @@
+---
+// Croquis de la costa. En el catálogo cada pueblo es un filtro (radio nativo);
+// en la ficha solo se marca el pueblo de la propiedad.
+import { ui } from '../i18n/ui';
+import { type Lang, type ZoneKey } from '../data/site';
+import { BOX, coastPath, towns } from '../lib/coast';
+
+interface Props {
+  lang: Lang;
+  only?: ZoneKey;
+  counts?: Record<string, number>;
+}
+const { lang, only, counts } = Astro.props;
+const t = ui[lang];
+const d = coastPath();
+const rows = towns.map((z) => ({ ...z, px: (z.x / BOX.w) * 100, py: (z.y / BOX.h) * 100 }));
+const dots = rows.filter((z) => !only || z.key === only);
+---
+
+<div class:list={['coast', only && 'coast-mini']}>
+  <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+    <rect width={BOX.w} height={BOX.h} fill="var(--sea)" />
+    <path d={`${d}L400 760L400 -60Z`} transform="translate(-14 6)" fill="var(--shallow)" />
+    <path d={`${d}L400 760L400 -60Z`} fill="var(--sand)" />
+    <path d={d} fill="none" stroke="#fff" stroke-width="5" vector-effect="non-scaling-stroke" />
+    {!only && rows.map((z) => <path class="lead-line" d={`M${z.x} ${z.y}L${BOX.w} ${(z.label / 100) * BOX.h}`} />)}
+  </svg>
+  {dots.map((z) => <span class="dot" style={`left:${z.px.toFixed(1)}%;top:${z.py.toFixed(1)}%`} aria-hidden="true" />)}
+  <span class="coast-sea" aria-hidden="true">{t.listing.sea}</span>
+  {!only && (
+    <fieldset class="coast-towns">
+      <legend class="visually-hidden">{t.listing.zone}</legend>
+      <label class="town town-all"><input type="radio" name="zone" value="" checked /><span>{t.listing.allZones}</span></label>
+      {rows.map((z) => (
+        <label class="town" style={`top:${z.label}%`}>
+          <input type="radio" name="zone" value={z.key} />
+          <span>{z.name} <small>{counts?.[z.key]}</small></span>
+        </label>
+      ))}
+    </fieldset>
+  )}
+</div>

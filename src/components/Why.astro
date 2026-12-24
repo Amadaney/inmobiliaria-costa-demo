@@ -1,5 +1,5 @@
 ---
-// Por qué invertir en la zona: foto grande + cuatro razones.
+// La costa: la bahía de Puerto López a todo el ancho y el año dibujado mes a mes.
 import { Image } from 'astro:assets';
 import { ui } from '../i18n/ui';
 import type { Lang } from '../data/site';
@@ -9,26 +9,30 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const t = ui[lang];
+const t = ui[lang].why;
 ---
 
-<section id="por-que" class="section section-ink" aria-labelledby="why-title">
+<section id="por-que" class="why" aria-labelledby="why-title">
+  <Image class="why-photo" src={photo('bahia-botes')} alt={t.alt} widths={[960, 1440, 1920]} sizes="(max-width: 900px) 200vw, 100vw" format="webp" quality={68} />
   <div class="wrap">
-    <div class="section-head">
-      <h2 id="why-title">{t.why.title}</h2>
-      <p class="section-lead">{t.why.lead}</p>
+    <div class="why-head">
+      <h2 id="why-title">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
     </div>
-    <div class="why-photo">
-      <Image src={photo('bahia-botes')} alt={t.why.alt} widths={[640, 1280, 1920]} sizes="(min-width: 1280px) 1200px, (max-width: 900px) 180vw, 100vw" format="webp" quality={60} />
+    <div class="year" data-reveal>
+      <div class="year-months" aria-hidden="true">{t.months.map((m) => <span>{m}</span>)}</div>
+      <ul role="list">
+        {t.seasons.map(([text, a, b], i) => (
+          <li class={`season season-${i + 1}`} style={`--from:${a};--to:${b + 1}`}>
+            <span class="visually-hidden">{t.months[a - 1]}–{t.months[b - 1]}: </span>{text}
+          </li>
+        ))}
+      </ul>
     </div>
-    <ol class="why-list">
-      {t.why.items.map((item, i) => (
-        <li>
-          <span class="why-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-          <h3>{item.h}</h3>
-          <p>{item.p}</p>
-        </li>
+    <ul class="why-list" role="list">
+      {t.items.map((item) => (
+        <li><h3>{item.h}</h3><p>{item.p}</p></li>
       ))}
-    </ol>
+    </ul>
   </div>
 </section>

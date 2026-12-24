@@ -45,15 +45,6 @@
   "page": "https://commons.wikimedia.org/wiki/File:Atardecer_en_Monta%C3%B1ita.jpg"
  },
  {
-  "id": "f116135833",
-  "slug": "casa-roca",
-  "file": "Beach_House_Near_Takwa.jpg",
-  "by": "Esha2022",
-  "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Beach_House_Near_Takwa.jpg"
- },
- {
   "id": "f60593116",
   "slug": "palmeras-casa",
   "file": "A_Rental_Beach_House_on_the_Shore_of_Mayaro_Beach,_Trinidad_and_Tobago.jpg",
@@ -99,12 +90,66 @@
   "page": "https://commons.wikimedia.org/wiki/File:Ecuador_-_Via_machalilla.JPG"
  },
  {
-  "id": "f28921448",
+  "id": "4784988",
+  "slug": "orilla",
+  "file": "Palm trees near beach (mirrored)",
+  "by": "Jess Loiterton",
+  "licence": "Pexels License",
+  "licenceUrl": "https://www.pexels.com/license/",
+  "page": "https://www.pexels.com/photo/4784988/"
+ },
+ {
+  "id": "10894810",
+  "slug": "costa-aerea",
+  "file": "Clouds over beach on sea shore",
+  "by": "Carlos Merchan",
+  "licence": "Pexels License",
+  "licenceUrl": "https://www.pexels.com/license/",
+  "page": "https://www.pexels.com/photo/10894810/"
+ },
+ {
+  "id": "2980955",
   "slug": "casa-jardin",
-  "file": "Cama_Beach_Resort_37.jpg",
-  "by": "Joe Mabel",
-  "licence": "CC BY-SA 3.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Cama_Beach_Resort_37.jpg"
+  "file": "Photo of house",
+  "by": "Matheus Bertelli",
+  "licence": "Pexels License",
+  "licenceUrl": "https://www.pexels.com/license/",
+  "page": "https://www.pexels.com/photo/2980955/"
+ },
+ {
+  "id": "24778472",
+  "slug": "casa-roca",
+  "file": "House with a sea view",
+  "by": "Radis B",
+  "licence": "Pexels License",
+  "licenceUrl": "https://www.pexels.com/license/",
+  "page": "https://www.pexels.com/photo/24778472/"
+ },
+ {
+  "id": "27566374",
+  "slug": "mirador",
+  "file": "Varkala beach cliffside",
+  "by": "Jacob James",
+  "licence": "Pexels License",
+  "licenceUrl": "https://www.pexels.com/license/",
+  "page": "https://www.pexels.com/photo/27566374/"
+ },
+ {
+  "id": "19199129",
+  "slug": "terraza",
+  "file": "Sofa and table on a terrace",
+  "by": "Keegan Checks",
+  "licence": "Pexels License",
+  "licenceUrl": "https://www.pexels.com/license/",
+  "page": "https://www.pexels.com/photo/19199129/"
+ },
+ {
+  "id": "6129971",
+  "slug": "corredor",
+  "file": "Empty terrace with wooden fence",
+  "by": "Quang Nguyen Vinh",
+  "licence": "Pexels License",
+  "licenceUrl": "https://www.pexels.com/license/",
+  "page": "https://www.pexels.com/photo/6129971/"
  }
 ]

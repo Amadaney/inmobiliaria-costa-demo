@@ -13,12 +13,12 @@ const { lang } = Astro.props;
 const t = ui[lang];
 ---
 
-<section id="contacto" class="section section-ink" aria-labelledby="contact-title">
-  <div class="wrap contact-grid">
-    <div>
-      <div class="section-head">
+<section id="contacto" class="contact" aria-labelledby="contact-title">
+  <div class="contact-grid">
+    <div class="contact-main">
+      <div>
         <h2 id="contact-title">{t.contact.title}</h2>
-        <p class="section-lead">{t.contact.lead}</p>
+        <p class="lead">{t.contact.lead}</p>
       </div>
       <form class="contact-form" data-contact data-wa={SITE.whatsapp} data-intro={t.contact.waIntro} novalidate>
         <div class="field">
@@ -36,7 +36,7 @@ const t = ui[lang];
           <label for="c-message">{t.contact.message}</label>
           <textarea id="c-message" name="message" rows="4" placeholder={t.contact.messagePlaceholder}></textarea>
         </div>
-        <button type="submit" class="btn btn-light">{t.contact.send}</button>
+        <button type="submit" class="btn btn-flame">{t.contact.send}</button>
         <p class="form-hint">{t.contact.hint}</p>
       </form>
       <p class="contact-alt">
@@ -50,6 +50,7 @@ const t = ui[lang];
 </section>
 
 <script>
+  import { contactText } from '../lib/catalog';
   const form = document.querySelector<HTMLFormElement>('[data-contact]');
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -64,9 +65,7 @@ const t = ui[lang];
     name.removeAttribute('aria-invalid');
     if (error) error.hidden = true;
     const data = new FormData(form);
-    const text = [`${form.dataset.intro} ${name.value.trim()}.`, String(data.get('interest')), String(data.get('message') ?? '').trim()]
-      .filter(Boolean)
-      .join('\n');
+    const text = contactText(form.dataset.intro!, name.value, String(data.get('interest')), String(data.get('message') ?? ''));
     window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   });
   // El error se quita en cuanto la persona escribe.

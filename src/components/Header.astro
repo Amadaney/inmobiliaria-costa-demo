@@ -21,7 +21,8 @@ const links = [
 ];
 ---
 
-<header class="site-header" data-header>
+<aside class="notice" aria-label="Demo"><p>{t.notice}</p></aside>
+<header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href={home} aria-label="Costa Viva Terrenos">
       <Logo />
@@ -46,7 +47,7 @@ const links = [
         <a class="lang-link" href={other} hreflang={lang === 'es' ? 'en' : 'es'} lang={lang === 'es' ? 'en' : 'es'} aria-label={t.nav.switchLangLabel}>
           {t.nav.switchLang}
         </a>
-        <a class="btn btn-primary btn-sm" href={waLink(t.hero.waText)} target="_blank" rel="noopener">
+        <a class="btn btn-flame btn-sm" href={waLink(t.hero.waText)} target="_blank" rel="noopener">
           {t.hero.secondary}
         </a>
       </div>
@@ -79,10 +80,4 @@ const links = [
       toggle.focus();
     }
   });
-
-  // Sombra suave en la barra cuando la página ya bajó un poco.
-  const header = document.querySelector<HTMLElement>('[data-header]');
-  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
 </script>

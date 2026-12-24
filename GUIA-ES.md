@@ -15,10 +15,14 @@ src/
   i18n/ui.ts             ← TODOS los textos de la web en español e inglés
   assets/photos/         ← fotos originales + credits.json (autor y licencia)
   lib/photos.ts          ← carga las fotos por nombre ("acantilado" → acantilado.jpg)
+  lib/catalog.ts         ← pasos, filtros, orden y mensaje de WhatsApp (con pruebas en catalog.test.ts)
+  lib/coast.ts           ← dibuja el croquis de la costa a partir de las coordenadas
+  scripts/walk.ts        ← el control de la portada: caminar tierra adentro
   layouts/Layout.astro   ← <head>: título, SEO, Open Graph y datos estructurados
   components/            ← cada sección de la página es un componente
   pages/index.astro      ← página en español (/)
   pages/en/index.astro   ← página en inglés (/en/)
+  pages/creditos.astro   ← autores y licencias de las fotos
   styles/global.css      ← todo el CSS
 ```
 
@@ -30,19 +34,25 @@ Las dos páginas usan el mismo componente `Home.astro`; solo cambian `lang="es"`
 
 **Imágenes:** uso `<Image>` de `astro:assets`. Astro genera varias versiones WebP en distintos tamaños (`widths`) y el navegador baja la más adecuada para la pantalla (`sizes`). Por eso la web carga rápido aunque las fotos originales sean grandes.
 
-**Filtros (`Listing.astro`):** cada tarjeta guarda sus datos en atributos `data-type`, `data-zone` y `data-price`. Al cambiar un `<select>`, el script lee el formulario con `FormData`, oculta las tarjetas que no cumplen (`hidden`) y las reordena por precio con `append`. El texto "10 propiedades" tiene `role="status"`, así los lectores de pantalla anuncian el nuevo número.
+**Filtros (`Listing.astro` + `lib/catalog.ts`):** cada tarjeta guarda sus datos en atributos `data-`. Al cambiar un filtro o tocar un pueblo del croquis, el script llama a `search()`, que filtra y ordena; luego oculta las que no cumplen y reordena las tarjetas con `append`. La lógica vive aparte para poder probarla con `npm test`. El texto "10 propiedades" tiene `role="status"`, así los lectores de pantalla anuncian el nuevo número.
+
+**Portada (`Hero.astro` + `scripts/walk.ts`):** es un `<input type="range">` normal con diez paradas, una por propiedad, de la más cercana al mar a la más lejana. Por eso funciona con teclado y con el dedo sin código extra. `aria-valuetext` le dice al lector de pantalla los metros, los pasos y el nombre.
+
+**Pasos:** `steps()` divide los metros entre 0,75, el paso promedio de un adulto.
 
 **Modal de detalle:** la ficha de cada propiedad se genera en HTML dentro de un `<template>` (el navegador no la muestra ni descarga sus fotos). Al hacer clic en una tarjeta, el script copia ese template dentro de un `<dialog>` y llama `showModal()`. El `<dialog>` nativo ya hace lo difícil: atrapa el foco adentro y se cierra con Esc. Al cerrar, devolvemos el foco a la tarjeta que lo abrió.
 
 **Video "facade":** en vez de cargar el iframe de YouTube (pesado, con cookies), mostramos una foto con botón de play. El iframe se crea solo al hacer clic. En la demo `video` es `null`, así que aparece el aviso "llega pronto". Para un cliente real pones el ID del video de YouTube (la parte después de `v=`).
 
-**Mapa:** iframe de OpenStreetMap, sin API key. Se crea **después** de abrir el modal; si se crea antes, el mapa mide 0 px y sale vacío (ese bug lo encontré y lo corregí).
+**Croquis:** el SVG sale de las coordenadas reales de los cinco pueblos. Los pueblos son radios nativos dentro del mismo formulario de filtros. En la ficha se marca solo el pueblo, con un enlace a OpenStreetMap. Antes era un iframe; se quitó porque cargaba lento y obligaba a abrir la CSP.
+
+**CSP (`netlify.toml`):** solo se permiten archivos propios. La única excepción es `youtube-nocookie.com`, para los recorridos en video. Si agregas analítica o un mapa, hay que sumarlos ahí o el navegador los bloquea.
 
 **WhatsApp:** `waLink()` arma `https://wa.me/NUMERO?text=...` con el mensaje codificado con `encodeURIComponent`. El formulario de contacto no guarda nada: solo abre WhatsApp con el mensaje listo.
 
 **SEO:** en `Layout.astro` están el título, la descripción, la URL canónica, los enlaces `hreflang` entre idiomas, la imagen de Open Graph y el JSON-LD (`RealEstateAgent` + lista de `RealEstateListing` con su `Offer` en USD). En `Faq.astro` va el JSON-LD de `FAQPage`.
 
-**Accesibilidad:** enlace "Saltar al contenido", anillo de foco naranja visible, un solo enlace por tarjeta (el `::after` estira el clic a toda la tarjeta), etiquetas visibles en el formulario, FAQ con `<details>` (funciona sin JavaScript) y todas las animaciones dentro de `@media (prefers-reduced-motion: no-preference)`.
+**Accesibilidad:** enlace "Saltar al contenido", anillo de foco visible, un solo enlace por tarjeta (el `::after` estira el clic a toda la tarjeta), etiquetas visibles en el formulario, FAQ con `<details>` (funciona sin JavaScript) y todas las animaciones dentro de `@media (prefers-reduced-motion: no-preference)`.
 
 ## 4. Preguntas típicas de entrevista
 
@@ -55,4 +65,4 @@ Las dos páginas usan el mismo componente `Home.astro`; solo cambian `lang="es"`
 
 - Cambiar el WhatsApp (`593000000000`) y el email `.example` en `src/data/site.ts`.
 - Cambiar el dominio en `astro.config.mjs`.
-- Reemplazar las fotos de ejemplo por las del cliente y quitar el aviso de demo del pie.
+- Reemplazar las fotos de ejemplo por las del cliente y quitar el aviso de demo de arriba y del pie (`notice` y `footer.demo` en `ui.ts`).

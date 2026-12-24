@@ -1,39 +1,70 @@
 ---
-// Primera pantalla: foto a todo el ancho, título y dos acciones.
+// Portada: la orilla desde el aire, con el mar al oeste como en Manabí, y un control
+// para caminar tierra adentro. Cada parada es una propiedad, de la más cercana a la más lejana.
 import { Image } from 'astro:assets';
 import { ui } from '../i18n/ui';
-import { waLink, type Lang } from '../data/site';
+import { ZONES, formatPrice, formatNumber, formatDistance, type Lang, type Property } from '../data/site';
+import properties from '../data/properties.json';
 import { photo } from '../lib/photos';
+import { search, steps, walkMinutes } from '../lib/catalog';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = ui[lang];
+const stops = search(properties as Property[], {}).map((p) => ({
+  p,
+  far: formatDistance(p.beachMeters, lang),
+  walk: t.hero.steps(formatNumber(steps(p.beachMeters), lang), walkMinutes(p.beachMeters)),
+}));
+const first = stops[0];
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <Image
-    class="hero-photo"
-    src={photo('acantilado')}
-    alt={t.hero.alt}
-    widths={[640, 960, 1280, 1920]}
-    sizes="(max-width: 900px) 250vw, 100vw"
-    loading="eager"
-    fetchpriority="high"
-    format="webp"
-    quality={60}
-  />
-  <div class="hero-shade" aria-hidden="true"></div>
-  <div class="wrap hero-inner">
-    <div class="hero-card" data-enter>
-      <p class="eyebrow">{t.hero.eyebrow}</p>
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <div class="hero-shore">
+    <Image src={photo('orilla')} alt={t.hero.alt} widths={[720, 1200, 1800, 2400]} sizes="(min-width: 900px) 80vw, 130vw" loading="eager" fetchpriority="high" format="webp" quality={68} />
+  </div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
       <h1 id="hero-title">{t.hero.title}</h1>
       <p class="hero-lead">{t.hero.lead}</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#destacadas">{t.hero.primary}</a>
-        <a class="btn btn-ghost" href={waLink(t.hero.waText)} target="_blank" rel="noopener">{t.hero.secondary}</a>
+      <a class="btn btn-flame" href="#propiedades">{t.hero.primary}</a>
+    </div>
+
+    <div class="walk" data-walk style="--p:0">
+      <div class="walk-track" data-track hidden>
+        <label for="walk">{t.hero.walk}</label>
+        <div class="walk-path">
+          <span class="prints" aria-hidden="true"></span>
+          <span class="prints prints-done" aria-hidden="true"></span>
+          <input id="walk" type="range" min="0" max={stops.length - 1} step="1" value="0" autocomplete="off" aria-valuetext={`${first.far}. ${first.p.title[lang]}`} />
+        </div>
+      </div>
+      <div class="stops">
+        <p class="walk-now" aria-hidden="true">
+        <strong data-far>{first.far}</strong>
+        <span><span data-steps>{first.walk}</span><br />{t.hero.from}</span>
+      </p>
+      <ul role="list">
+        {stops.map(({ p, far, walk }, i) => (
+          <li class="stop" data-stop data-far={far} data-steps={walk} hidden={i > 0}>
+            <Image src={photo(p.photos[0])} alt="" widths={[320, 640]} sizes="300px" loading={i ? 'lazy' : 'eager'} format="webp" quality={64} />
+            <div>
+              <p class="stop-zone">{t.types[p.type]}, {ZONES[p.zone].name}</p>
+              <p class="stop-title">{p.title[lang]}</p>
+              <p class="stop-price">{formatPrice(p.price, lang)}</p>
+              <a class="text-link" href={`#${p.id}`} data-open={p.id} aria-haspopup="dialog" aria-label={`${t.hero.view}: ${p.title[lang]}`}>{t.hero.view}</a>
+            </div>
+          </li>
+        ))}
+      </ul>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  import { initWalk } from '../scripts/walk';
+  initWalk();
+</script>

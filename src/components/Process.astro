@@ -1,28 +1,27 @@
 ---
-// Proceso de compra en cuatro pasos, con una foto a un lado.
-import { Image } from 'astro:assets';
+// Proceso de compra contado como una escritura: cuatro cláusulas y un sello.
 import { ui } from '../i18n/ui';
 import type { Lang } from '../data/site';
-import { photo } from '../lib/photos';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const t = ui[lang];
+const t = ui[lang].process;
 ---
 
-<section id="proceso" class="section" aria-labelledby="process-title">
+<section id="proceso" class="process" aria-labelledby="process-title">
   <div class="wrap process-grid">
-    <div>
-      <div class="section-head">
-        <h2 id="process-title">{t.process.title}</h2>
-        <p class="section-lead">{t.process.lead}</p>
-      </div>
-      <ol class="steps">
-        {t.process.steps.map((s, i) => (
-          <li class="step">
-            <span class="step-num" aria-hidden="true">{i + 1}</span>
+    <div class="process-head">
+      <h2 id="process-title">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+    </div>
+    <div class="deed">
+      <p class="deed-title">{t.sheet}</p>
+      <ol role="list">
+        {t.steps.map((s) => (
+          <li>
+            <p class="clause">{s.n}</p>
             <div>
               <h3>{s.h}</h3>
               <p>{s.p}</p>
@@ -30,9 +29,7 @@ const t = ui[lang];
           </li>
         ))}
       </ol>
-    </div>
-    <div class="process-photo">
-      <Image src={photo('camino-bosque')} alt="" widths={[720, 960, 1280]} sizes="(min-width: 1024px) 60vw, 100vw" format="webp" quality={60} />
+      <p class="stamp" data-reveal aria-hidden="true"><span>{t.stamp[0]}</span><span>{t.stamp[1]}</span></p>
     </div>
   </div>
 </section>
